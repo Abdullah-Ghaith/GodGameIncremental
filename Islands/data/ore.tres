@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PlaceableData" format=3]
+
+[ext_resource type="Script" path="res://Islands/placeable_data.gd" id="1"]
+[ext_resource type="Script" path="res://Islands/tag_bonus.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Islands/icons/ore.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"ore"
+title = "Ore"
+description = "Mines need to be next to this."
+icon = ExtResource("3")
+tags = Array[StringName]([&"ore"])
+cost = 0
+cost_growth = 1.0
+income = 0
+land_radius = 0.0
+can_build_over = false
+bonuses = Array[ExtResource("2")]([])

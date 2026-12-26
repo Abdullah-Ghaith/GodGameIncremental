@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PlaceableData" format=3]
+
+[ext_resource type="Script" path="res://Islands/placeable_data.gd" id="1"]
+[ext_resource type="Script" path="res://Islands/tag_bonus.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Islands/icons/town.png" id="3"]
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("2")
+tag = &"nature"
+amount = 1
+reach = 1
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("2")
+tag = &"continent"
+amount = 5
+reach = 0
+
+[resource]
+script = ExtResource("1")
+id = &"town"
+title = "Town"
+description = "Made when 3 villages touch."
+icon = ExtResource("3")
+tags = Array[StringName]([&"building", &"town"])
+cost = 0
+cost_growth = 1.0
+income = 10
+land_radius = 0.0
+can_build_over = false
+bonuses = Array[ExtResource("2")]([SubResource("b1"), SubResource("b2")])

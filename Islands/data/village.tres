@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="PlaceableData" format=3]
+
+[ext_resource type="Script" path="res://Islands/placeable_data.gd" id="1"]
+[ext_resource type="Script" path="res://Islands/tag_bonus.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Islands/icons/village.png" id="3"]
+[ext_resource type="Resource" path="res://Islands/data/town.tres" id="4"]
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("2")
+tag = &"nature"
+amount = 1
+reach = 1
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("2")
+tag = &"island"
+amount = 1
+reach = 0
+
+[resource]
+script = ExtResource("1")
+id = &"village"
+title = "Village"
+description = "+1 per forest beside it. +1 on an island. 3 touching villages become a town."
+icon = ExtResource("3")
+tags = Array[StringName]([&"building", &"village"])
+cost = 20
+cost_growth = 1.15
+income = 1
+land_radius = 0.0
+can_build_over = false
+bonuses = Array[ExtResource("2")]([SubResource("b1"), SubResource("b2")])
+merges_into = ExtResource("4")

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PlaceableData" format=3]
+
+[ext_resource type="Script" path="res://Islands/placeable_data.gd" id="1"]
+[ext_resource type="Script" path="res://Islands/tag_bonus.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Islands/icons/mine.png" id="3"]
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("2")
+tag = &"ore"
+amount = 3
+reach = 1
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("2")
+tag = &"continent"
+amount = 2
+reach = 0
+
+[resource]
+script = ExtResource("1")
+id = &"mine"
+title = "Mine"
+description = "Must be next to ore. +3 per ore beside it, +2 on a continent."
+icon = ExtResource("3")
+tags = Array[StringName]([&"building", &"mine"])
+cost = 60
+cost_growth = 1.2
+income = 2
+land_radius = 0.0
+needs_tag = &"ore"
+can_build_over = false
+bonuses = Array[ExtResource("2")]([SubResource("b1"), SubResource("b2")])
