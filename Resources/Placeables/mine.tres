@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PlaceableData" format=3]
+
+[ext_resource type="Script" path="res://Util/Resource Types/placeable_data.gd" id="1"]
+[ext_resource type="Script" path="res://Util/Resource Types/tag_bonus.gd" id="2"]
+[ext_resource type="Texture2D" path="res://AssetsInUse/AssetPacks/SkillIcons/mine.png" id="3"]
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("2")
+tag = &"ore"
+amount = 4
+reach = 1
+
+[resource]
+script = ExtResource("1")
+id = &"mine"
+title = "Mine"
+description = "Must be next to ore. +4 per ore beside it. Each ore has room for 2 mines."
+icon = ExtResource("3")
+tags = Array[StringName]([&"building", &"mine"])
+cost = 50
+cost_growth = 1.14
+income = 2
+bonuses = Array[ExtResource("2")]([SubResource("b1")])
+land_used = 3
+needs_tag = &"ore"

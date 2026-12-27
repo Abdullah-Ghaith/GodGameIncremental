@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PlaceableData" format=3]
+
+[ext_resource type="Script" path="res://Util/Resource Types/placeable_data.gd" id="1"]
+[ext_resource type="Script" path="res://Util/Resource Types/tag_bonus.gd" id="2"]
+[ext_resource type="Texture2D" path="res://AssetsInUse/AssetPacks/SkillIcons/forest.png" id="3"]
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("2")
+tag = &"building"
+amount = -1
+reach = 1
+
+[resource]
+script = ExtResource("1")
+id = &"forest"
+title = "Forest"
+description = "Grows by itself. Earns less for every building beside it."
+icon = ExtResource("3")
+tags = Array[StringName]([&"nature"])
+cost = 0
+cost_growth = 1.0
+income = 1
+bonuses = Array[ExtResource("2")]([SubResource("b1")])
+can_build_over = true

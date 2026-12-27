@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/BuildBar/build_bar.gd" id="1"]
+[ext_resource type="PackedScene" path="res://UI/BuildBar/build_button.tscn" id="2"]
+[ext_resource type="Script" path="res://Util/Resource Types/placeable_data.gd" id="3"]
+[ext_resource type="Resource" path="res://Resources/Placeables/land.tres" id="4"]
+[ext_resource type="Resource" path="res://Resources/Placeables/village.tres" id="5"]
+[ext_resource type="Resource" path="res://Resources/Placeables/mine.tres" id="6"]
+[ext_resource type="Resource" path="res://Resources/Placeables/market.tres" id="7"]
+
+[node name="BuildBar" type="HBoxContainer"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("1")
+button_scene = ExtResource("2")
+items = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])

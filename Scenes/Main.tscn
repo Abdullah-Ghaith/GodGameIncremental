@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Util/Classes/IslandMap/island_map.gd" id="map"]
+[ext_resource type="Script" path="res://Util/Classes/Building/builder.gd" id="builder"]
+[ext_resource type="Script" path="res://Util/Classes/Building/history.gd" id="history"]
+[ext_resource type="Script" path="res://Util/Classes/Building/sprouter.gd" id="sprouter"]
+[ext_resource type="Script" path="res://Util/Classes/Building/merger.gd" id="merger"]
+[ext_resource type="Script" path="res://Util/Classes/Income/income.gd" id="income"]
+[ext_resource type="Script" path="res://Util/Classes/WorldStart/world_start.gd" id="start"]
+[ext_resource type="Script" path="res://Util/Resource Types/sprout.gd" id="sprout"]
+[ext_resource type="Resource" path="res://Resources/Placeables/forest.tres" id="forest"]
+[ext_resource type="Resource" path="res://Resources/Placeables/ore.tres" id="ore"]
+[ext_resource type="PackedScene" path="res://Objects/Sea/sea.tscn" id="sea"]
+[ext_resource type="Script" path="res://Objects/Placeables/placed_view.gd" id="view"]
+[ext_resource type="Script" path="res://Objects/Player/pointer.gd" id="pointer"]
+[ext_resource type="Script" path="res://Objects/Player/pan_camera.gd" id="cam"]
+[ext_resource type="PackedScene" path="res://UI/BuildPreview/build_preview.tscn" id="preview"]
+[ext_resource type="PackedScene" path="res://UI/BuildBar/build_bar.tscn" id="bar"]
+[ext_resource type="Script" path="res://UI/ShardLabel/shard_label.gd" id="shards"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("sprout")
+data = ExtResource("forest")
+chance = 0.15
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("sprout")
+data = ExtResource("ore")
+chance = 0.02
+
+[sub_resource type="TileSet" id="ts"]
+
+[node name="Main" type="Node2D"]
+
+[node name="World" type="Node" parent="."]
+
+[node name="IslandMap" type="Node" parent="World"]
+script = ExtResource("map")
+
+[node name="Builder" type="Node" parent="World" node_paths=PackedStringArray("map")]
+script = ExtResource("builder")
+map = NodePath("../IslandMap")
+
+[node name="History" type="Node" parent="World/Builder" node_paths=PackedStringArray("map")]
+script = ExtResource("history")
+map = NodePath("../../IslandMap")
+
+[node name="Sprouter" type="Node" parent="World/Builder" node_paths=PackedStringArray("map")]
+script = ExtResource("sprouter")
+map = NodePath("../../IslandMap")
+sprouts = Array[ExtResource("sprout")]([SubResource("s1"), SubResource("s2")])
+
+[node name="Merger" type="Node" parent="World/Builder" node_paths=PackedStringArray("map")]
+script = ExtResource("merger")
+map = NodePath("../../IslandMap")
+
+[node name="Income" type="Timer" parent="World" node_paths=PackedStringArray("map")]
+autostart = true
+script = ExtResource("income")
+map = NodePath("../IslandMap")
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Sea" parent="Background" node_paths=PackedStringArray("map", "merger", "grid") instance=ExtResource("sea")]
+map = NodePath("../../World/IslandMap")
+merger = NodePath("../../World/Builder/Merger")
+grid = NodePath("../../PlacedView")
+
+[node name="PlacedView" type="TileMapLayer" parent="." node_paths=PackedStringArray("map")]
+tile_set = SubResource("ts")
+script = ExtResource("view")
+map = NodePath("../World/IslandMap")
+
+[node name="Player" type="Node2D" parent="."]
+
+[node name="Pointer" type="Node2D" parent="Player" node_paths=PackedStringArray("builder", "grid")]
+script = ExtResource("pointer")
+builder = NodePath("../../World/Builder")
+grid = NodePath("../../PlacedView")
+
+[node name="BuildPreview" parent="Player" node_paths=PackedStringArray("map", "pointer", "grid") instance=ExtResource("preview")]
+map = NodePath("../../World/IslandMap")
+pointer = NodePath("../Pointer")
+grid = NodePath("../../PlacedView")
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+script = ExtResource("cam")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="ShardLabel" type="Label" parent="HUD" node_paths=PackedStringArray("income")]
+offset_left = 8.0
+offset_top = 4.0
+offset_right = 200.0
+offset_bottom = 24.0
+theme_override_font_sizes/font_size = 12
+script = ExtResource("shards")
+income = NodePath("../../World/Income")
+
+[node name="BuildBar" parent="HUD" node_paths=PackedStringArray("map", "pointer") instance=ExtResource("bar")]
+map = NodePath("../../World/IslandMap")
+pointer = NodePath("../../Player/Pointer")
+
+[node name="WorldStart" type="Node" parent="." node_paths=PackedStringArray("map")]
+script = ExtResource("start")
+map = NodePath("../World/IslandMap")
+ore = ExtResource("ore")
