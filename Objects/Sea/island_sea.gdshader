@@ -3,6 +3,7 @@ shader_type canvas_item;
 // (land_map: one pixel per cell, 0 = sea, 1 = land) and it scrolls.
 
 uniform sampler2D land_map : filter_linear, repeat_disable;
+uniform sampler2D field_map : filter_nearest, repeat_disable;   // colour = what uses the land, alpha = who. 0 = nobody
 uniform float cell_size = 16.0;                  // must match the TileSet
 uniform vec2 view_size = vec2(640.0, 360.0);     // filled in by sea.gd
 uniform vec2 camera = vec2(0.0);                 // filled in by sea.gd
@@ -22,6 +23,11 @@ uniform vec4 sand : source_color = vec4(0.906, 0.788, 0.545, 1.0);
 uniform vec4 sand_wet : source_color = vec4(0.710, 0.565, 0.384, 1.0);
 uniform vec4 grass : source_color = vec4(0.420, 0.612, 0.290, 1.0);
 uniform vec4 grass_dark : source_color = vec4(0.231, 0.443, 0.282, 1.0);
+
+group_uniforms fields;
+uniform float field_wobble : hint_range(0.0, 1.0) = 0.25;   // in cells
+uniform float furrow_gap = 3.0;                             // pixels between furrows
+uniform float furrow_shade : hint_range(0.0, 1.0) = 0.85;   // lower = darker furrows
 
 group_uniforms palette;
 uniform vec4 bg_color : source_color = vec4(0.039, 0.165, 0.263, 1.0);  // deepest
@@ -78,6 +84,11 @@ float fbm(vec2 p) {
 // How much land is at this spot, 0-1. The coast is where it crosses 0.5.
 float land_at(vec2 cell) {
 	return textureLod(land_map, cell / vec2(textureSize(land_map, 0)) + 0.5, 0.0).r;
+}
+
+// Who uses the land here, and what it looks like.
+vec4 field_at(vec2 cell) {
+	return textureLod(field_map, cell / vec2(textureSize(field_map, 0)) + 0.5, 0.0);
 }
 
 // The same, averaged over a wide area: high near land, 0 far out.
@@ -159,6 +170,16 @@ void fragment() {
 	float green = land - beach + dots * 0.08;
 	if (green > 0.0) {
 		col = (green < 0.05 || noise(uv * 26.0) + dots * 0.2 > 0.62) ? grass_dark.rgb : grass.rgb;
+
+		// Fields, with a hedge wherever a different building uses the land.
+		vec2 plot = cell + bend * field_wobble;
+		vec4 field = field_at(plot);
+		if (field.a > 0.0 && green > 0.05) {
+			vec2 step_px = vec2(1.0 / cell_size, 0.0);
+			bool hedge = field_at(plot + step_px.xy).a != field.a || field_at(plot + step_px.yx).a != field.a;
+			float furrow = mod(px.y + floor(noise(uv * 12.0) * 4.0), furrow_gap) < 1.0 ? furrow_shade : 1.0;
+			col = hedge ? grass_dark.rgb : field.rgb * furrow;
+		}
 	}
 	COLOR = vec4(col, 1.0);
 }

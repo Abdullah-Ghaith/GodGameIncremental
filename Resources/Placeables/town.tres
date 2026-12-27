@@ -34,3 +34,4 @@ cost_growth = 1.0
 income = 10
 bonuses = Array[ExtResource("2")]([SubResource("b1"), SubResource("b2"), SubResource("b3")])
 land_used = 8
+ground = Color(0.85, 0.72, 0.36, 1)

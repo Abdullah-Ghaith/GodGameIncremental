@@ -19,7 +19,8 @@ extends Resource
 
 @export_group("Placing")
 @export var land_radius := 0.0       # above 0 = this is land, and this is its size
-@export var land_used := 0           # how much of its island's land it takes up
+@export var land_used := 0           # how many cells of land around it it uses
+@export var ground := Color.TRANSPARENT   # what the land it uses looks like
 @export var needs_tag : StringName   # must be next to something with this tag
 @export var max_users := 0           # how many buildings that need this can share it. 0 = any number
 @export var can_build_over := false  # e.g. forests

@@ -10,6 +10,7 @@ const SIDES : Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vect
 var land := {}                 # cell -> the Landmass it belongs to
 var placed := {}               # cell -> PlaceableData
 var built := {}                # id -> how many were bought, sets the price
+var claimed := {}              # land cell -> the building cell that uses it
 
 
 func in_bounds(cell: Vector2i) -> bool:
@@ -56,11 +57,19 @@ func add_land(cells: Array[Vector2i]) -> void:
 					seen[cell + side] = true
 					mass.cells.append(cell + side)
 
+## These buildings stop using their land.
+func release(owners: Array[Vector2i]) -> void:
+	for cell : Vector2i in claimed.keys():
+		if claimed[cell] in owners:
+			claimed.erase(cell)
+
 func save_state() -> Dictionary:
-	return { land = land.duplicate(), placed = placed.duplicate(), built = built.duplicate() }
+	return { land = land.duplicate(), placed = placed.duplicate(), built = built.duplicate(),
+		claimed = claimed.duplicate() }
 
 func load_state(state: Dictionary) -> void:
 	land = state.land
 	placed = state.placed
 	built = state.built
+	claimed = state.claimed
 	changed.emit()

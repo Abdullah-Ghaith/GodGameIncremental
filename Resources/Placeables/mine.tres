@@ -22,4 +22,5 @@ cost_growth = 1.14
 income = 2
 bonuses = Array[ExtResource("2")]([SubResource("b1")])
 land_used = 3
+ground = Color(0.50, 0.47, 0.44, 1)
 needs_tag = &"ore"

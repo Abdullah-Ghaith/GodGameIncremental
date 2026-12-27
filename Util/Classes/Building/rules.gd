@@ -3,6 +3,7 @@ class_name Rules
 
 const LAND_REACH := 4      # how far from the coast new land can appear
 const LONGEST_REACH := 2   # raise this if any bonus reaches further
+const CLAIM_REACH := 2     # how far from a building the land it uses can be
 
 
 static func price(map: IslandMap, data: PlaceableData) -> int:
@@ -26,29 +27,43 @@ static func problem(map: IslandMap, data: PlaceableData, cell: Vector2i) -> Stri
 			return "Must be next to %s" % data.needs_tag
 		if sources.any(is_used_up.bind(map)):
 			return "This %s is fully used" % data.needs_tag
-	if extra_land_used(map, data, cell) > free_land(map, cell):
-		return "Island is full, add land"
+	var neighbours := touching(map, data, cell)
+	if map.claimed.has(cell) and map.claimed[cell] not in neighbours:
+		return "Another building uses this land"
+	if merge_group(map, data, cell):
+		return ""   # merging always fits, it frees land up
+	var short := data.land_used * neighbours.size() - land_claims(map, data, cell).size()
+	if short > 0:
+		return "Needs %d more free land here" % short
 	return ""
 
 static func new_land(map: IslandMap, data: PlaceableData, cell: Vector2i) -> Array[Vector2i]:
 	return map.cells_in_circle(cell, data.land_radius).filter(
 		func(c: Vector2i) -> bool: return not map.land.has(c))
 
-## How much land is still unclaimed on the island this cell belongs to.
-static func free_land(map: IslandMap, cell: Vector2i) -> int:
-	var mass : Landmass = map.land[cell]
-	var free := mass.cells.size()
-	for c in mass.cells:
-		if map.placed.has(c):
-			free -= map.placed[c].land_used
-	return free
+## Who would use which land if this stood here: land cell -> building cell.
+## Touching ones that can merge share theirs out again. Land used by "leaving" counts as free.
+static func land_claims(map: IslandMap, data: PlaceableData, cell: Vector2i,
+		leaving: Array[Vector2i] = []) -> Dictionary:
+	var claims := {}
+	var users := touching(map, data, cell)
+	for user in users:
+		claims[user] = user
+	for user in users:
+		var free := map.cells_around(user, CLAIM_REACH).filter(func(c: Vector2i) -> bool:
+			return not claims.has(c) and _is_free(map, c, map.land[cell], users + leaving))
+		free.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			return user.distance_squared_to(a) < user.distance_squared_to(b))
+		for c in free.slice(0, data.land_used - 1):   # its own cell is the first
+			claims[c] = user
+	return claims
 
-## Below zero when building this merges things and frees land up.
-static func extra_land_used(map: IslandMap, data: PlaceableData, cell: Vector2i) -> int:
-	var group := merge_group(map, data, cell)
-	if group.is_empty():
-		return data.land_used
-	return data.merges_into.land_used - data.land_used * (group.size() - 1)
+static func _is_free(map: IslandMap, cell: Vector2i, mass: Landmass, ours: Array[Vector2i]) -> bool:
+	if map.land.get(cell) != mass:
+		return false
+	if map.claimed.has(cell) and map.claimed[cell] not in ours:
+		return false
+	return not map.placed.has(cell) or map.placed[cell].can_build_over or cell in ours
 
 ## Is the ore (or whatever it is) here already shared by as many as it allows?
 static func is_used_up(cell: Vector2i, map: IslandMap) -> bool:
@@ -96,14 +111,20 @@ static func gain(map: IslandMap, data: PlaceableData, cell: Vector2i) -> int:
 		map.placed.erase(cell)
 	return after - before
 
-## The touching ones that would merge if this stood here. Empty if too few.
-static func merge_group(map: IslandMap, data: PlaceableData, cell: Vector2i) -> Array[Vector2i]:
+## Everything of the same kind joined to this cell, plus the cell itself.
+## Only the cell for things that never merge.
+static func touching(map: IslandMap, data: PlaceableData, cell: Vector2i) -> Array[Vector2i]:
 	var group : Array[Vector2i] = [cell]
 	if data.merges_into:
 		for member in group:   # grows while we loop over it
 			for c in map.cells_around(member, 1):
 				if map.placed.get(c) == data and c not in group:
 					group.append(c)
+	return group
+
+## The touching ones that would merge if this stood here. Empty if too few.
+static func merge_group(map: IslandMap, data: PlaceableData, cell: Vector2i) -> Array[Vector2i]:
+	var group := touching(map, data, cell)
 	if data.merges_into == null or group.size() < data.merge_count:
 		group.clear()
 	return group
